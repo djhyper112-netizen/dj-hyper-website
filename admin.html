@@ -1,1 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DJ HYPER Admin Dashboard</title>
 
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #080808;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      text-align: center;
+      color: gold;
+      padding: 20px;
+    }
+
+    .panel {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+      background: #171717;
+      border: 1px solid gold;
+      border-radius: 15px;
+    }
+
+    input, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 7px;
+    }
+
+    input {
+      background: #292929;
+      color: white;
+      border: 1px solid #777;
+    }
+
+    button {
+      background: gold;
+      color: black;
+      border: none;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>DJ HYPER</h1>
+    <p>THE ULTIMATE DJ</p>
+    <h2>ADMIN DASHBOARD</h2>
+  </header>
+
+  <div class="panel">
+    <h2>Admin Login</h2>
+    <input type="email" id="email" placeholder="Admin Email">
+    <input type="password" id="password" placeholder="Password">
+    <button id="loginBtn">LOGIN</button>
+    <p id="message"></p>
+  </div>
+
+  <div class="panel" id="dashboard" hidden>
+    <h2>Welcome, Admin</h2>
+    <p>Manage your DJ HYPER website here.</p>
+    <button>Manage ZIP Files</button>
+    <button>Manage Apps</button>
+    <button>Manage Mixtapes</button>
+    <button id="logoutBtn">LOG OUT</button>
+  </div>
+
+</body>
+</html>

@@ -2,80 +2,138 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>DJ HYPER Admin Dashboard</title>
-
   <style>
     body {
-      margin: 0;
-      padding: 20px;
       background: #080808;
       color: white;
       font-family: Arial, sans-serif;
+      padding: 20px;
     }
-
     header {
       text-align: center;
       color: gold;
-      padding: 20px;
     }
-
     .panel {
       max-width: 600px;
-      margin: 20px auto;
-      padding: 20px;
+      margin: 25px auto;
+      padding: 22px;
       background: #171717;
       border: 1px solid gold;
       border-radius: 15px;
     }
-
     input, button {
       box-sizing: border-box;
       width: 100%;
       padding: 13px;
-      margin: 8px 0;
+      margin: 9px 0;
       border-radius: 7px;
     }
-
     input {
       background: #292929;
       color: white;
       border: 1px solid #777;
     }
-
     button {
       background: gold;
       color: black;
-      border: none;
+      border: 0;
       font-weight: bold;
     }
+    #dashboard { display: none; }
+    #message { color: #ffcc66; }
   </style>
 </head>
-
 <body>
 
-  <header>
-    <h1>DJ HYPER</h1>
-    <p>THE ULTIMATE DJ</p>
-    <h2>ADMIN DASHBOARD</h2>
-  </header>
+<header>
+  <h1>DJ HYPER</h1>
+  <p>THE ULTIMATE DJ</p>
+  <h2>ADMIN DASHBOARD</h2>
+</header>
 
-  <div class="panel">
-    <h2>Admin Login</h2>
-    <input type="email" id="email" placeholder="Admin Email">
-    <input type="password" id="password" placeholder="Password">
-    <button id="loginBtn">LOGIN</button>
-    <p id="message"></p>
-  </div>
+<div class="panel" id="loginPanel">
+  <h2>Admin Login</h2>
+  <input id="email" type="email" placeholder="Admin email">
+  <input id="password" type="password" placeholder="Password">
+  <button id="loginBtn">LOGIN</button>
+  <p id="message"></p>
+</div>
 
-  <div class="panel" id="dashboard" hidden>
-    <h2>Welcome, Admin</h2>
-    <p>Manage your DJ HYPER website here.</p>
-    <button>Manage ZIP Files</button>
-    <button>Manage Apps</button>
-    <button>Manage Mixtapes</button>
-    <button id="logoutBtn">LOG OUT</button>
-  </div>
+<div class="panel" id="dashboard">
+  <h2>Welcome, DJ HYPER</h2>
+  <p>Admin dashboard</p>
+  <button>Manage ZIP Files</button>
+  <button>Manage Apps</button>
+  <button>Manage Mixtapes</button>
+  <button id="logoutBtn">LOG OUT</button>
+</div>
+
+<script type="module">
+  import { initializeApp } from
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+  import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+  } from
+    "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD7HtAGYV6GJ7k8D8Y7DzPk0JCiZyf4G7k",
+    authDomain: "dj-hyper.firebaseapp.com",
+    projectId: "dj-hyper",
+    storageBucket: "dj-hyper.firebasestorage.app",
+    messagingSenderId: "441122352434",
+    appId: "1:441122352434:web:43f0007e32705c993ffb2b",
+    measurementId: "G-8R3JC79LXZ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const adminEmail = "djhyper112@gmail.com";
+
+  const loginPanel = document.getElementById("loginPanel");
+  const dashboard = document.getElementById("dashboard");
+  const message = document.getElementById("message");
+
+  onAuthStateChanged(auth, user => {
+    if (user && user.email === adminEmail) {
+      loginPanel.style.display = "none";
+      dashboard.style.display = "block";
+    } else {
+      dashboard.style.display = "none";
+      loginPanel.style.display = "block";
+    }
+  });
+
+  document.getElementById("loginBtn").addEventListener("click", async () => {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    message.textContent = "Signing in...";
+
+    if (email.toLowerCase() !== adminEmail) {
+      message.textContent = "This account is not authorised.";
+      return;
+    }
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      message.textContent = "";
+    } catch (error) {
+      message.textContent = "Login failed. Check your email and password.";
+    }
+  });
+
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await signOut(auth);
+  });
+</script>
 
 </body>
 </html>

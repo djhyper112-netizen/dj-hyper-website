@@ -61,13 +61,30 @@ button {
   <p>THE ULTIMATE DJ</p>
   <h2>ADMIN DASHBOARD</h2>
 </header>
+<div class="panel" id="appsSection" hidden>
+  <h2>Manage Apps</h2>
+  <h3>Add New App</h3>
 
-<div class="panel" id="loginPanel">
-  <h2>Admin Login</h2>
-  <input id="email" type="email" placeholder="Admin email">
-  <input id="password" type="password" placeholder="Password">
-  <button id="loginBtn">LOGIN</button>
-  <p id="message"></p>
+  <form id="appForm">
+    <input id="appName" placeholder="App name" required>
+
+    <textarea id="appDescription"
+      placeholder="App description"></textarea>
+
+    <input id="appPrice" type="number" min="0"
+      step="0.01" placeholder="Price in GH₵" required>
+
+    <label>
+      <input id="appPublished" type="checkbox" style="width:auto">
+      Publish app
+    </label>
+
+    <button type="submit">SAVE APP</button>
+  </form>
+
+  <p id="appMessage"></p>
+  <h3>Your Apps</h3>
+  <div id="appList">Loading apps...</div>
 </div>
 
 <div id="dashboard">

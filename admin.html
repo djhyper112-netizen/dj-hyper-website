@@ -1,49 +1,58 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DJ HYPER Admin Dashboard</title>
-  <style>
-    body {
-      background: #080808;
-      color: white;
-      font-family: Arial, sans-serif;
-      padding: 20px;
-    }
-    header {
-      text-align: center;
-      color: gold;
-    }
-    .panel {
-      max-width: 600px;
-      margin: 25px auto;
-      padding: 22px;
-      background: #171717;
-      border: 1px solid gold;
-      border-radius: 15px;
-    }
-    input, button {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 13px;
-      margin: 9px 0;
-      border-radius: 7px;
-    }
-    input {
-      background: #292929;
-      color: white;
-      border: 1px solid #777;
-    }
-    button {
-      background: gold;
-      color: black;
-      border: 0;
-      font-weight: bold;
-    }
-    #dashboard { display: none; }
-    #message { color: #ffcc66; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJ HYPER Admin Dashboard</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+header { text-align: center; color: gold; }
+.panel {
+  max-width: 750px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #191919;
+  border: 1px solid #b99427;
+  border-radius: 12px;
+}
+input, textarea, button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border-radius: 7px;
+}
+input, textarea {
+  background: #292929;
+  color: white;
+  border: 1px solid #777;
+}
+button {
+  background: gold;
+  color: black;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+.secondary { background: #333; color: white; }
+.danger { background: #a32626; color: white; }
+.product {
+  background: #292929;
+  padding: 14px;
+  border-radius: 8px;
+  margin: 12px 0;
+}
+.product button { width: 48%; }
+#dashboard { display: none; }
+#message { color: gold; }
+</style>
 </head>
 <body>
 
@@ -61,79 +70,265 @@
   <p id="message"></p>
 </div>
 
-<div class="panel" id="dashboard">
-  <h2>Welcome, DJ HYPER</h2>
-  <p>Admin dashboard</p>
-  <button>Manage ZIP Files</button>
-  <button>Manage Apps</button>
-  <button>Manage Mixtapes</button>
-  <button id="logoutBtn">LOG OUT</button>
+<div id="dashboard">
+
+  <div class="panel">
+    <h2>Dashboard Menu</h2>
+    <button onclick="showSection('zipSection')">Manage ZIP Files</button>
+    <button class="secondary" onclick="showSection('appsSection')">Manage Apps</button>
+    <button class="secondary" onclick="showSection('musicSection')">Manage Mixtapes</button>
+    <button class="secondary" id="logoutBtn">LOG OUT</button>
+  </div>
+
+  <div class="panel" id="zipSection">
+    <h2>Manage ZIP Files</h2>
+    <h3 id="formTitle">Add New ZIP Product</h3>
+
+    <form id="productForm">
+      <input id="productName" placeholder="ZIP file name" required>
+      <textarea id="description" placeholder="Product description"></textarea>
+      <input id="price" type="number" min="0" step="0.01"
+        placeholder="Price in GH₵" required>
+
+      <label>
+        <input id="published" type="checkbox" style="width:auto">
+        Publish product
+      </label>
+
+      <button type="submit" id="saveBtn">SAVE PRODUCT</button>
+      <button type="button" class="secondary"
+        id="cancelBtn" style="display:none">CANCEL EDIT</button>
+    </form>
+
+    <p id="productMessage"></p>
+    <h3>Your ZIP Products</h3>
+    <div id="productList">Loading products...</div>
+  </div>
+
+  <div class="panel" id="appsSection" hidden>
+    <h2>Manage Apps</h2>
+    <p>App management will be added next.</p>
+  </div>
+
+  <div class="panel" id="musicSection" hidden>
+    <h2>Manage Mixtapes</h2>
+    <p>Mixtape management will be added next.</p>
+  </div>
+
 </div>
 
 <script type="module">
-  import { initializeApp } from
-    "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-  import {
-    getAuth,
-    signInWithEmailAndPassword,
-    onAuthStateChanged,
-    signOut
-  } from
-    "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getAuth, signInWithEmailAndPassword,
+  onAuthStateChanged, signOut
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyD7HtAGYV6GJ7k8D8Y7DzPk0JCiZyf4G7k",
-    authDomain: "dj-hyper.firebaseapp.com",
-    projectId: "dj-hyper",
-    storageBucket: "dj-hyper.firebasestorage.app",
-    messagingSenderId: "441122352434",
-    appId: "1:441122352434:web:43f0007e32705c993ffb2b",
-    measurementId: "G-8R3JC79LXZ"
+import {
+  getFirestore, collection, addDoc,
+  updateDoc, deleteDoc, doc, onSnapshot,
+  serverTimestamp
+} from
+"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD7HtAGYV6GJ7k8D8Y7DzPk0JCiZyf4G7k",
+  authDomain: "dj-hyper.firebaseapp.com",
+  projectId: "dj-hyper",
+  storageBucket: "dj-hyper.firebasestorage.app",
+  messagingSenderId: "441122352434",
+  appId: "1:441122352434:web:43f0007e32705c993ffb2b",
+  measurementId: "G-8R3JC79LXZ"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const adminEmail = "djhyper112@gmail.com";
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const productMessage = document.getElementById("productMessage");
+const productList = document.getElementById("productList");
+const productForm = document.getElementById("productForm");
+
+let editingId = null;
+let unsubscribeProducts = null;
+
+onAuthStateChanged(auth, user => {
+  if (user && user.email === adminEmail && user.emailVerified) {
+    loginPanel.style.display = "none";
+    dashboard.style.display = "block";
+    loadProducts();
+  } else {
+    dashboard.style.display = "none";
+    loginPanel.style.display = "block";
+    if (user) signOut(auth);
+    if (unsubscribeProducts) unsubscribeProducts();
+  }
+});
+
+document.getElementById("loginBtn").onclick = async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  message.textContent = "Signing in...";
+
+  if (email.toLowerCase() !== adminEmail) {
+    message.textContent = "This account is not authorised.";
+    return;
+  }
+
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    if (!result.user.emailVerified) {
+      await signOut(auth);
+      message.textContent = "Please verify your email first.";
+    }
+  } catch (error) {
+    message.textContent = "Login failed. Check your details.";
+  }
+};
+
+document.getElementById("logoutBtn").onclick = () => signOut(auth);
+
+window.showSection = function(id) {
+  ["zipSection", "appsSection", "musicSection"].forEach(section => {
+    document.getElementById(section).hidden = section !== id;
+  });
+};
+
+function loadProducts() {
+  if (unsubscribeProducts) unsubscribeProducts();
+
+  unsubscribeProducts = onSnapshot(
+    collection(db, "products"),
+    snapshot => {
+      productList.replaceChildren();
+
+      const zipProducts = snapshot.docs.filter(
+        item => item.data().type === "zip"
+      );
+
+      if (zipProducts.length === 0) {
+        productList.textContent = "No ZIP products yet.";
+        return;
+      }
+
+      zipProducts.forEach(item => {
+        const data = item.data();
+        const card = document.createElement("div");
+        card.className = "product";
+
+        const title = document.createElement("h3");
+        title.textContent = data.name || "Unnamed product";
+
+        const details = document.createElement("p");
+        details.textContent =
+          "Price: GH₵ " + Number(data.price || 0).toFixed(2) +
+          " | " + (data.published ? "Published" : "Unpublished");
+
+        const description = document.createElement("p");
+        description.textContent = data.description || "";
+
+        const edit = document.createElement("button");
+        edit.textContent = "EDIT";
+        edit.onclick = () => editProduct(item.id, data);
+
+        const remove = document.createElement("button");
+        remove.textContent = "DELETE";
+        remove.className = "danger";
+        remove.onclick = () => removeProduct(item.id);
+
+        card.append(title, details, description, edit, remove);
+        productList.append(card);
+      });
+    },
+    error => {
+      productMessage.textContent =
+        "Could not load products. Check Firebase rules.";
+    }
+  );
+}
+
+productForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const name = document.getElementById("productName").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const published = document.getElementById("published").checked;
+
+  if (!name || !Number.isFinite(price) || price < 0) {
+    productMessage.textContent = "Enter a valid name and price.";
+    return;
+  }
+
+  const product = {
+    name, description, price,
+    type: "zip",
+    published,
+    updatedAt: serverTimestamp()
   };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
+  try {
+    document.getElementById("saveBtn").disabled = true;
 
-  const adminEmail = "djhyper112@gmail.com";
-
-  const loginPanel = document.getElementById("loginPanel");
-  const dashboard = document.getElementById("dashboard");
-  const message = document.getElementById("message");
-
-  onAuthStateChanged(auth, user => {
-    if (user && user.email === adminEmail) {
-      loginPanel.style.display = "none";
-      dashboard.style.display = "block";
+    if (editingId) {
+      await updateDoc(doc(db, "products", editingId), product);
+      productMessage.textContent = "Product updated!";
     } else {
-      dashboard.style.display = "none";
-      loginPanel.style.display = "block";
-    }
-  });
-
-  document.getElementById("loginBtn").addEventListener("click", async () => {
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    message.textContent = "Signing in...";
-
-    if (email.toLowerCase() !== adminEmail) {
-      message.textContent = "This account is not authorised.";
-      return;
+      await addDoc(collection(db, "products"), {
+        ...product,
+        createdAt: serverTimestamp()
+      });
+      productMessage.textContent = "Product saved!";
     }
 
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      message.textContent = "";
-    } catch (error) {
-      message.textContent = "Login failed. Check your email and password.";
-    }
-  });
+    resetForm();
+  } catch (error) {
+    productMessage.textContent = "Save failed. Check your Firebase rules.";
+  } finally {
+    document.getElementById("saveBtn").disabled = false;
+  }
+});
 
-  document.getElementById("logoutBtn").addEventListener("click", async () => {
-    await signOut(auth);
-  });
+function editProduct(id, data) {
+  editingId = id;
+  document.getElementById("productName").value = data.name || "";
+  document.getElementById("description").value = data.description || "";
+  document.getElementById("price").value = data.price ?? 0;
+  document.getElementById("published").checked = !!data.published;
+  document.getElementById("formTitle").textContent = "Edit ZIP Product";
+  document.getElementById("saveBtn").textContent = "UPDATE PRODUCT";
+  document.getElementById("cancelBtn").style.display = "block";
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+async function removeProduct(id) {
+  if (!confirm("Delete this ZIP product?")) return;
+
+  try {
+    await deleteDoc(doc(db, "products", id));
+    productMessage.textContent = "Product deleted.";
+    if (editingId === id) resetForm();
+  } catch (error) {
+    productMessage.textContent = "Delete failed. Check Firebase rules.";
+  }
+}
+
+function resetForm() {
+  editingId = null;
+  productForm.reset();
+  document.getElementById("formTitle").textContent = "Add New ZIP Product";
+  document.getElementById("saveBtn").textContent = "SAVE PRODUCT";
+  document.getElementById("cancelBtn").style.display = "none";
+}
+
+document.getElementById("cancelBtn").onclick = resetForm;
 </script>
-
 </body>
 </html>

@@ -175,7 +175,111 @@ const productForm = document.getElementById("productForm");
 
 let editingId = null;
 let unsubscribeProducts = null;
+// ===============================
+// MANAGE APPS
+// ===============================
 
+let editingAppId = null;
+let unsubscribeApps = null;
+
+function loadApps() {
+  if (unsubscribeApps) unsubscribeApps();
+
+  unsubscribeApps = onSnapshot(collection(db, "apps"), (snapshot) => {
+    const appList = document.getElementById("appList");
+    appList.innerHTML = "";
+
+    if (snapshot.empty) {
+      appList.textContent = "No apps added yet.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+      const app = item.data();
+
+      const card = document.createElement("div");
+      card.style.padding = "12px";
+      card.style.margin = "10px 0";
+      card.style.border = "1px solid #555";
+
+      const title = document.createElement("h3");
+      title.textContent = app.name || "Unnamed app";
+
+      const description = document.createElement("p");
+      description.textContent = app.description || "";
+
+      const price = document.createElement("p");
+      price.textContent = "Price: GH₵ " + (app.price || 0);
+
+      const status = document.createElement("p");
+      status.textContent = app.published ? "Published" : "Unpublished";
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "EDIT";
+
+      editButton.onclick = () => {
+        editingAppId = item.id;
+        document.getElementById("appName").value = app.name || "";
+        document.getElementById("appDescription").value = app.description || "";
+        document.getElementById("appPrice").value = app.price || 0;
+        document.getElementById("appPublished").checked = !!app.published;
+
+        document.querySelector("#appForm button[type='submit']").textContent = "UPDATE APP";
+      };
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "DELETE";
+
+      deleteButton.onclick = async () => {
+        if (confirm("Delete this app?")) {
+          await deleteDoc(doc(db, "apps", item.id));
+        }
+      };
+
+      card.append(title, description, price, status, editButton, deleteButton);
+      appList.appendChild(card);
+    });
+  });
+}
+
+document.getElementById("appForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const appData = {
+    name: document.getElementById("appName").value.trim(),
+    description: document.getElementById("appDescription").value.trim(),
+    price: Number(document.getElementById("appPrice").value),
+    published: document.getElementById("appPublished").checked,
+    type: "app",
+    updatedAt: serverTimestamp()
+  };
+
+  try {
+    if (editingAppId) {
+      await updateDoc(doc(db, "apps", editingAppId), appData);
+      editingAppId = null;
+
+      document.getElementById("appMessage").textContent =
+        "App updated successfully.";
+    } else {
+      appData.createdAt = serverTimestamp();
+
+      await addDoc(collection(db, "apps"), appData);
+
+      document.getElementById("appMessage").textContent =
+        "App saved successfully.";
+    }
+
+    document.getElementById("appForm").reset();
+
+    document.querySelector("#appForm button[type='submit']").textContent =
+      "SAVE APP";
+
+  } catch (error) {
+    document.getElementById("appMessage").textContent =
+      "Error: " + error.message;
+  }
+});
 onAuthStateChanged(auth, user => {
   if (user && user.email === adminEmail && user.emailVerified) {
     loginPanel.style.display = "none";

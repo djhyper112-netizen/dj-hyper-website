@@ -323,7 +323,8 @@ window.showSection = function(id) {
 };
 
 function loadProducts() {
-  loadApps();if (unsubscribeProducts) unsubscribeProducts();
+ loadApps(); 
+  (unsubscribeProducts) unsubscribeProducts();
 
   unsubscribeProducts = onSnapshot(
     collection(db, "products"),

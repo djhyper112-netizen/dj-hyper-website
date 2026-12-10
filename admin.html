@@ -7,17 +7,28 @@
 <title>DJ HYPER Admin Dashboard</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   background: #090909;
   color: white;
   font-family: Arial, sans-serif;
   margin: 0;
-  padding: 20px;
+  padding: 15px;
 }
 
-header { text-align: center; color: gold; }
+header {
+  text-align: center;
+  color: gold;
+  padding: 15px 0;
+}
+
+header h1 {
+  font-size: 35px;
+  margin-bottom: 5px;
+}
 
 .panel {
   max-width: 750px;
@@ -28,11 +39,16 @@ header { text-align: center; color: gold; }
   border-radius: 12px;
 }
 
+h2, h3 {
+  color: gold;
+}
+
 input, textarea, button {
   width: 100%;
   padding: 13px;
   margin: 7px 0;
   border-radius: 7px;
+  font-size: 15px;
 }
 
 input, textarea {
@@ -44,18 +60,24 @@ input, textarea {
 button {
   background: gold;
   color: black;
-  border: 0;
+  border: none;
   font-weight: bold;
   cursor: pointer;
 }
 
 button:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
 }
 
-.secondary { background: #333; color: white; }
-.danger { background: #a32626; color: white; }
+.secondary {
+  background: #333;
+  color: white;
+}
+
+.danger {
+  background: #a32626;
+  color: white;
+}
 
 .product {
   background: #292929;
@@ -64,10 +86,50 @@ button:disabled {
   margin: 12px 0;
 }
 
-.product button { width: 48%; }
+.product button {
+  width: 48%;
+}
 
-#dashboard { display: none; }
-#message, #productMessage, #appMessage { color: gold; }
+.upload-area {
+  border: 2px dashed #b99427;
+  border-radius: 10px;
+  padding: 20px;
+  text-align: center;
+  margin: 12px 0;
+  background: #222;
+}
+
+.upload-icon {
+  font-size: 35px;
+  color: gold;
+}
+
+.upload-area label {
+  display: block;
+  color: gold;
+  font-weight: bold;
+  margin: 10px;
+  cursor: pointer;
+}
+
+.upload-area input {
+  display: none;
+}
+
+.notice {
+  color: #d8bd70;
+  font-size: 13px;
+}
+
+#dashboard {
+  display: none;
+}
+
+#message,
+#productMessage,
+#appMessage {
+  color: gold;
+}
 
 </style>
 </head>
@@ -80,75 +142,136 @@ button:disabled {
   <h2>ADMIN DASHBOARD</h2>
 </header>
 
-<!-- LOGIN -->
+<!-- ADMIN LOGIN -->
+
 <div class="panel" id="loginPanel">
+
   <h2>Admin Login</h2>
 
-  <input id="email" type="email"
-    placeholder="Admin email" required>
+  <input id="email"
+    type="email"
+    placeholder="Admin email"
+    required>
 
-  <input id="password" type="password"
-    placeholder="Password" required>
+  <input id="password"
+    type="password"
+    placeholder="Password"
+    required>
 
   <button id="loginBtn">LOGIN</button>
+
   <p id="message"></p>
+
 </div>
 
-<!-- DASHBOARD -->
+
+<!-- MAIN DASHBOARD -->
+
 <div id="dashboard">
 
   <div class="panel">
+
     <h2>Dashboard Menu</h2>
 
     <button onclick="showSection('zipSection')">
-      Manage ZIP Files
+      📁 MANAGE ZIP FILES
     </button>
 
     <button class="secondary"
       onclick="showSection('appsSection')">
-      Manage Apps
+      📱 MANAGE APPS
     </button>
 
     <button class="secondary"
       onclick="showSection('musicSection')">
-      Manage Mixtapes
+      🎵 MANAGE MIXTAPES
     </button>
 
     <button class="secondary" id="logoutBtn">
       LOG OUT
     </button>
+
   </div>
 
-  <!-- ZIP SECTION -->
+
+  <!-- ZIP FILE MANAGEMENT -->
+
   <div class="panel" id="zipSection">
 
-    <h2>Manage ZIP Files</h2>
+    <h2>📁 Manage ZIP Files</h2>
+
     <h3 id="formTitle">Add New ZIP Product</h3>
 
     <form id="productForm">
 
-      <input id="productName"
-        placeholder="ZIP file name" required>
+      <!-- ZIP FILE PICKER -->
 
-      <textarea id="description"
-        placeholder="Product description"></textarea>
+      <div class="upload-area">
 
-      <input id="price" type="number"
-        min="0" step="0.01"
-        placeholder="Price in GH₵" required>
+        <div class="upload-icon">☁️</div>
+
+        <h3>SELECT ZIP FILE</h3>
+
+        <label for="zipFile">
+          📤 CHOOSE ZIP FILE
+        </label>
+
+        <input
+          id="zipFile"
+          type="file"
+          accept=".zip,application/zip">
+
+        <p id="selectedFile">
+          No ZIP file selected.
+        </p>
+
+        <p class="notice">
+          File selection is ready. Actual storage upload
+          will be enabled after connecting storage.
+        </p>
+
+      </div>
+
+      <label for="productName">Product Name</label>
+
+      <input
+        id="productName"
+        placeholder="Enter ZIP file name"
+        required>
+
+      <label for="description">Description</label>
+
+      <textarea
+        id="description"
+        placeholder="Describe your ZIP product"></textarea>
+
+      <label for="price">Price in GH₵</label>
+
+      <input
+        id="price"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="Enter price"
+        required>
 
       <label>
-        <input id="published" type="checkbox"
+        <input
+          id="published"
+          type="checkbox"
           style="width:auto">
         Publish product
       </label>
 
       <button type="submit" id="saveBtn">
-        SAVE PRODUCT
+        SAVE PRODUCT DETAILS
       </button>
 
-      <button type="button" class="secondary"
-        id="cancelBtn" style="display:none">
+      <button
+        type="button"
+        class="secondary"
+        id="cancelBtn"
+        style="display:none">
         CANCEL EDIT
       </button>
 
@@ -157,30 +280,45 @@ button:disabled {
     <p id="productMessage"></p>
 
     <h3>Your ZIP Products</h3>
-    <div id="productList">Loading products...</div>
+
+    <div id="productList">
+      Loading products...
+    </div>
 
   </div>
 
-  <!-- APPS SECTION -->
+
+  <!-- APP MANAGEMENT -->
+
   <div class="panel" id="appsSection" hidden>
 
-    <h2>Manage Apps</h2>
+    <h2>📱 Manage Apps</h2>
+
     <h3>Add New App</h3>
 
     <form id="appForm">
 
-      <input id="appName"
-        placeholder="App name" required>
+      <input
+        id="appName"
+        placeholder="App name"
+        required>
 
-      <textarea id="appDescription"
+      <textarea
+        id="appDescription"
         placeholder="App description"></textarea>
 
-      <input id="appPrice" type="number"
-        min="0" step="0.01"
-        placeholder="Price in GH₵" required>
+      <input
+        id="appPrice"
+        type="number"
+        min="0"
+        step="0.01"
+        placeholder="Price in GH₵"
+        required>
 
       <label>
-        <input id="appPublished" type="checkbox"
+        <input
+          id="appPublished"
+          type="checkbox"
           style="width:auto">
         Publish app
       </label>
@@ -194,17 +332,28 @@ button:disabled {
     <p id="appMessage"></p>
 
     <h3>Your Apps</h3>
-    <div id="appList">Loading apps...</div>
+
+    <div id="appList">
+      Loading apps...
+    </div>
 
   </div>
 
-  <!-- MIXTAPES SECTION -->
+
+  <!-- MIXTAPE MANAGEMENT -->
+
   <div class="panel" id="musicSection" hidden>
-    <h2>Manage Mixtapes</h2>
-    <p>Mixtape management will be added next.</p>
+
+    <h2>🎵 Manage Mixtapes</h2>
+
+    <p>
+      Mixtape management will be added in the next stage.
+    </p>
+
   </div>
 
 </div>
+
 
 <script type="module">
 
@@ -231,7 +380,9 @@ import {
 } from
 "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// KEEPING YOUR EXISTING FIREBASE SETTINGS
+
+// YOUR EXISTING FIREBASE SETTINGS
+
 const firebaseConfig = {
   apiKey: "AIzaSyD7HtAGYV6GJ7k8D8Y7DzPk0JCiZyf4G7k",
   authDomain: "dj-hyper.firebaseapp.com",
@@ -248,17 +399,20 @@ const db = getFirestore(app);
 
 const adminEmail = "djhyper112@gmail.com";
 
+
+// ELEMENTS
+
 const loginPanel = document.getElementById("loginPanel");
 const dashboard = document.getElementById("dashboard");
 const message = document.getElementById("message");
 
 const productForm = document.getElementById("productForm");
-const productMessage = document.getElementById("productMessage");
 const productList = document.getElementById("productList");
+const productMessage = document.getElementById("productMessage");
 
 const appForm = document.getElementById("appForm");
-const appMessage = document.getElementById("appMessage");
 const appList = document.getElementById("appList");
+const appMessage = document.getElementById("appMessage");
 
 let editingId = null;
 let editingAppId = null;
@@ -267,18 +421,52 @@ let unsubscribeProducts = null;
 let unsubscribeApps = null;
 
 
+// ZIP FILE SELECTION
+
+document.getElementById("zipFile").addEventListener(
+  "change",
+  event => {
+
+    const file = event.target.files[0];
+    const selectedFile = document.getElementById("selectedFile");
+
+    if (!file) {
+      selectedFile.textContent = "No ZIP file selected.";
+      return;
+    }
+
+    if (!file.name.toLowerCase().endsWith(".zip")) {
+      selectedFile.textContent = "Please select a ZIP file.";
+      event.target.value = "";
+      return;
+    }
+
+    selectedFile.textContent =
+      "Selected: " + file.name +
+      " (" + (file.size / (1024 * 1024)).toFixed(2) + " MB)";
+
+  }
+);
+
+
 // DASHBOARD NAVIGATION
 
 window.showSection = function(id) {
-  ["zipSection", "appsSection", "musicSection"].forEach(section => {
-    document.getElementById(section).hidden = section !== id;
-  });
+
+  ["zipSection", "appsSection", "musicSection"].forEach(
+    section => {
+      document.getElementById(section).hidden =
+        section !== id;
+    }
+  );
+
 };
 
 
-// STOP FIRESTORE LISTENERS
+// STOP LISTENERS
 
 function stopListeners() {
+
   if (unsubscribeProducts) {
     unsubscribeProducts();
     unsubscribeProducts = null;
@@ -288,18 +476,21 @@ function stopListeners() {
     unsubscribeApps();
     unsubscribeApps = null;
   }
+
 }
 
 
-// MANAGE ZIP PRODUCTS
+// LOAD ZIP PRODUCTS
 
 function loadProducts() {
+
   if (unsubscribeProducts) unsubscribeProducts();
 
   unsubscribeProducts = onSnapshot(
     collection(db, "products"),
 
     snapshot => {
+
       productList.replaceChildren();
 
       const zipProducts = snapshot.docs.filter(
@@ -312,6 +503,7 @@ function loadProducts() {
       }
 
       zipProducts.forEach(item => {
+
         const data = item.data();
 
         const card = document.createElement("div");
@@ -321,6 +513,7 @@ function loadProducts() {
         title.textContent = data.name || "Unnamed product";
 
         const details = document.createElement("p");
+
         details.textContent =
           "Price: GH₵ " +
           Number(data.price || 0).toFixed(2) +
@@ -332,38 +525,54 @@ function loadProducts() {
 
         const edit = document.createElement("button");
         edit.textContent = "EDIT";
+
         edit.onclick = () => editProduct(item.id, data);
 
         const remove = document.createElement("button");
         remove.textContent = "DELETE";
         remove.className = "danger";
+
         remove.onclick = () => removeProduct(item.id);
 
         card.append(title, details, description, edit, remove);
+
         productList.appendChild(card);
+
       });
+
     },
 
     error => {
       productMessage.textContent =
         "Could not load products: " + error.message;
     }
+
   );
+
 }
 
 
-// SAVE OR UPDATE ZIP PRODUCT
+// SAVE ZIP PRODUCT DETAILS
 
 productForm.addEventListener("submit", async event => {
+
   event.preventDefault();
 
-  const name = document.getElementById("productName").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const price = Number(document.getElementById("price").value);
-  const published = document.getElementById("published").checked;
+  const name =
+    document.getElementById("productName").value.trim();
+
+  const description =
+    document.getElementById("description").value.trim();
+
+  const price =
+    Number(document.getElementById("price").value);
+
+  const published =
+    document.getElementById("published").checked;
 
   if (!name || !Number.isFinite(price) || price < 0) {
-    productMessage.textContent = "Enter a valid name and price.";
+    productMessage.textContent =
+      "Enter a valid product name and price.";
     return;
   }
 
@@ -377,84 +586,143 @@ productForm.addEventListener("submit", async event => {
   };
 
   try {
+
     document.getElementById("saveBtn").disabled = true;
 
     if (editingId) {
-      await updateDoc(doc(db, "products", editingId), product);
-      productMessage.textContent = "Product updated successfully.";
-    } else {
-      await addDoc(collection(db, "products"), {
-        ...product,
-        createdAt: serverTimestamp()
-      });
 
-      productMessage.textContent = "Product saved successfully.";
+      await updateDoc(
+        doc(db, "products", editingId),
+        product
+      );
+
+      productMessage.textContent =
+        "Product details updated successfully.";
+
+    } else {
+
+      await addDoc(
+        collection(db, "products"),
+        {
+          ...product,
+          createdAt: serverTimestamp()
+        }
+      );
+
+      productMessage.textContent =
+        "Product details saved. ZIP storage is not connected yet.";
+
     }
 
     resetProductForm();
 
   } catch (error) {
+
     productMessage.textContent =
       "Save failed: " + error.message;
+
   } finally {
+
     document.getElementById("saveBtn").disabled = false;
+
   }
+
 });
 
 
+// EDIT ZIP PRODUCT
+
 function editProduct(id, data) {
+
   editingId = id;
 
-  document.getElementById("productName").value = data.name || "";
-  document.getElementById("description").value = data.description || "";
-  document.getElementById("price").value = data.price ?? 0;
-  document.getElementById("published").checked = !!data.published;
+  document.getElementById("productName").value =
+    data.name || "";
 
-  document.getElementById("formTitle").textContent = "Edit ZIP Product";
-  document.getElementById("saveBtn").textContent = "UPDATE PRODUCT";
-  document.getElementById("cancelBtn").style.display = "block";
+  document.getElementById("description").value =
+    data.description || "";
+
+  document.getElementById("price").value =
+    data.price ?? 0;
+
+  document.getElementById("published").checked =
+    !!data.published;
+
+  document.getElementById("formTitle").textContent =
+    "Edit ZIP Product";
+
+  document.getElementById("saveBtn").textContent =
+    "UPDATE PRODUCT";
+
+  document.getElementById("cancelBtn").style.display =
+    "block";
 
   window.scrollTo({ top: 0, behavior: "smooth" });
+
 }
 
 
+// DELETE ZIP PRODUCT
+
 async function removeProduct(id) {
+
   if (!confirm("Delete this ZIP product?")) return;
 
   try {
+
     await deleteDoc(doc(db, "products", id));
-    productMessage.textContent = "Product deleted.";
+
+    productMessage.textContent =
+      "Product deleted successfully.";
 
     if (editingId === id) resetProductForm();
 
   } catch (error) {
+
     productMessage.textContent =
       "Delete failed: " + error.message;
+
   }
+
 }
 
 
+// RESET ZIP FORM
+
 function resetProductForm() {
+
   editingId = null;
   productForm.reset();
 
-  document.getElementById("formTitle").textContent = "Add New ZIP Product";
-  document.getElementById("saveBtn").textContent = "SAVE PRODUCT";
-  document.getElementById("cancelBtn").style.display = "none";
+  document.getElementById("formTitle").textContent =
+    "Add New ZIP Product";
+
+  document.getElementById("saveBtn").textContent =
+    "SAVE PRODUCT DETAILS";
+
+  document.getElementById("cancelBtn").style.display =
+    "none";
+
+  document.getElementById("selectedFile").textContent =
+    "No ZIP file selected.";
+
 }
 
-document.getElementById("cancelBtn").onclick = resetProductForm;
+document.getElementById("cancelBtn").onclick =
+  resetProductForm;
 
 
-// MANAGE APPS
+// LOAD APPS
 
 function loadApps() {
+
   if (unsubscribeApps) unsubscribeApps();
 
   unsubscribeApps = onSnapshot(
     collection(db, "apps"),
 
     snapshot => {
+
       appList.replaceChildren();
 
       if (snapshot.empty) {
@@ -463,6 +731,7 @@ function loadApps() {
       }
 
       snapshot.forEach(item => {
+
         const data = item.data();
 
         const card = document.createElement("div");
@@ -487,16 +756,24 @@ function loadApps() {
         edit.textContent = "EDIT";
 
         edit.onclick = () => {
+
           editingAppId = item.id;
 
-          document.getElementById("appName").value = data.name || "";
-          document.getElementById("appDescription").value = data.description || "";
-          document.getElementById("appPrice").value = data.price ?? 0;
-          document.getElementById("appPublished").checked = !!data.published;
+          document.getElementById("appName").value =
+            data.name || "";
 
-          document.getElementById("saveAppBtn").textContent = "UPDATE APP";
+          document.getElementById("appDescription").value =
+            data.description || "";
 
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          document.getElementById("appPrice").value =
+            data.price ?? 0;
+
+          document.getElementById("appPublished").checked =
+            !!data.published;
+
+          document.getElementById("saveAppBtn").textContent =
+            "UPDATE APP";
+
         };
 
         const remove = document.createElement("button");
@@ -504,45 +781,66 @@ function loadApps() {
         remove.className = "danger";
 
         remove.onclick = async () => {
+
           if (!confirm("Delete this app?")) return;
 
           try {
+
             await deleteDoc(doc(db, "apps", item.id));
-            appMessage.textContent = "App deleted successfully.";
+
+            appMessage.textContent =
+              "App deleted successfully.";
 
             if (editingAppId === item.id) resetAppForm();
 
           } catch (error) {
+
             appMessage.textContent =
               "Delete failed: " + error.message;
+
           }
+
         };
 
         card.append(title, description, price, status, edit, remove);
+
         appList.appendChild(card);
+
       });
+
     },
 
     error => {
       appMessage.textContent =
         "Could not load apps: " + error.message;
     }
+
   );
+
 }
 
 
-// SAVE OR UPDATE APP
+// SAVE OR UPDATE APPS
 
 appForm.addEventListener("submit", async event => {
+
   event.preventDefault();
 
-  const name = document.getElementById("appName").value.trim();
-  const description = document.getElementById("appDescription").value.trim();
-  const price = Number(document.getElementById("appPrice").value);
-  const published = document.getElementById("appPublished").checked;
+  const name =
+    document.getElementById("appName").value.trim();
+
+  const description =
+    document.getElementById("appDescription").value.trim();
+
+  const price =
+    Number(document.getElementById("appPrice").value);
+
+  const published =
+    document.getElementById("appPublished").checked;
 
   if (!name || !Number.isFinite(price) || price < 0) {
-    appMessage.textContent = "Enter a valid app name and price.";
+    appMessage.textContent =
+      "Enter a valid app name and price.";
     return;
   }
 
@@ -556,73 +854,121 @@ appForm.addEventListener("submit", async event => {
   };
 
   try {
+
     document.getElementById("saveAppBtn").disabled = true;
 
     if (editingAppId) {
-      await updateDoc(doc(db, "apps", editingAppId), appData);
-      appMessage.textContent = "App updated successfully.";
-    } else {
-      await addDoc(collection(db, "apps"), {
-        ...appData,
-        createdAt: serverTimestamp()
-      });
 
-      appMessage.textContent = "App saved successfully.";
+      await updateDoc(
+        doc(db, "apps", editingAppId),
+        appData
+      );
+
+      appMessage.textContent =
+        "App updated successfully.";
+
+    } else {
+
+      await addDoc(
+        collection(db, "apps"),
+        {
+          ...appData,
+          createdAt: serverTimestamp()
+        }
+      );
+
+      appMessage.textContent =
+        "App saved successfully.";
+
     }
 
     resetAppForm();
 
   } catch (error) {
-    appMessage.textContent = "Save failed: " + error.message;
+
+    appMessage.textContent =
+      "Save failed: " + error.message;
+
   } finally {
+
     document.getElementById("saveAppBtn").disabled = false;
+
   }
+
 });
 
 
+// RESET APP FORM
+
 function resetAppForm() {
+
   editingAppId = null;
   appForm.reset();
-  document.getElementById("saveAppBtn").textContent = "SAVE APP";
+
+  document.getElementById("saveAppBtn").textContent =
+    "SAVE APP";
+
 }
 
 
-// LOGIN
+// ADMIN LOGIN
 
-document.getElementById("loginBtn").onclick = async () => {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+document.getElementById("loginBtn").onclick =
+  async () => {
 
-  message.textContent = "Signing in...";
+    const email =
+      document.getElementById("email").value.trim();
 
-  if (email.toLowerCase() !== adminEmail) {
-    message.textContent = "This account is not authorised.";
-    return;
-  }
+    const password =
+      document.getElementById("password").value;
 
-  try {
-    const result = await signInWithEmailAndPassword(auth, email, password);
+    message.textContent = "Signing in...";
 
-    if (!result.user.emailVerified) {
-      await signOut(auth);
-      message.textContent = "Please verify your email first.";
+    if (email.toLowerCase() !== adminEmail) {
+      message.textContent =
+        "This account is not authorised.";
+      return;
     }
 
-  } catch (error) {
-    message.textContent = "Login failed: " + error.message;
-  }
+    try {
+
+      const result =
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
+      if (!result.user.emailVerified) {
+
+        await signOut(auth);
+
+        message.textContent =
+          "Please verify your email first.";
+
+      }
+
+    } catch (error) {
+
+      message.textContent =
+        "Login failed: " + error.message;
+
+    }
+
 };
 
 
-// AUTHENTICATION CHECK
+// CHECK ADMIN LOGIN
 
 onAuthStateChanged(auth, user => {
+
   if (
     user &&
     user.email &&
     user.email.toLowerCase() === adminEmail &&
     user.emailVerified
   ) {
+
     loginPanel.style.display = "none";
     dashboard.style.display = "block";
 
@@ -632,26 +978,34 @@ onAuthStateChanged(auth, user => {
     loadApps();
 
   } else {
+
     dashboard.style.display = "none";
     loginPanel.style.display = "block";
 
     stopListeners();
 
     if (user) signOut(auth);
+
   }
+
 });
 
 
 // LOG OUT
 
-document.getElementById("logoutBtn").onclick = async () => {
-  try {
-    await signOut(auth);
-  } catch (error) {
-    message.textContent = "Logout failed: " + error.message;
-  }
-};
+document.getElementById("logoutBtn").onclick =
+  async () => {
+
+    try {
+      await signOut(auth);
+    } catch (error) {
+      message.textContent =
+        "Logout failed: " + error.message;
+    }
+
+  };
 
 </script>
+
 </body>
 </html>
